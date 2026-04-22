@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tickets - RAAS DANDIYA EVENT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="animated-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#gradient1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="url(#gradient1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="url(#gradient1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="gradient1" x1="2" y1="2" x2="22" y2="22">
+              <stop stop-color="#8b5cf6"/>
+              <stop offset="1" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        RAAS DANDIYA EVENT
+      </a>
+      
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="tickets.html">My Tickets</a></li>
+      </ul>
+      
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="window.location.href='events.html'">
+          Explore Events
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-items">
+      <a href="index.html" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Home
+      </a>
+      <a href="events.html" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Events
+      </a>
+      <a href="tickets.html" class="mobile-nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 9a3 3 0 015-2.236A3 3 0 019.5 9a3 3 0 005.196 2.236A3 3 0 0117 9a3 3 0 015 2.236V15a2 2 0 01-2 2H4a2 2 0 01-2-2V9z"/>
+          <path d="M2 17v2a2 2 0 002 2h16a2 2 0 002-2v-2"/>
+        </svg>
+        Tickets
+      </a>
+    </div>
+  </nav>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- User Dashboard -->
+  <main class="page active">
+    <div class="section" style="padding-top: 120px;">
+      <div class="section-header">
+        <span class="section-badge">Dashboard</span>
+        <h2 class="section-title">My <span class="text-gradient">Tickets</span></h2>
+      </div>
+      
+      <!-- Tabs -->
+      <div class="filter-chips" style="justify-content: center; margin-bottom: var(--space-xl); display: flex;">
+        <button class="filter-chip active" onclick="filterTickets('upcoming')">📅 Upcoming</button>
+        <button class="filter-chip" onclick="filterTickets('past')">📋 Past</button>
+      </div>
+      
+      <div id="user-tickets-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 600px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+        <h2 style="margin: 0;">Your Ticket</h2>
+        <button class="modal-close" onclick="closeQRModal()">×</button>
+      </div>
+      <div id="qrCode" style="text-align: center; margin: var(--space-lg) 0;"></div>
+      <div id="ticketDetails" style="text-align: left; margin: var(--space-lg) 0;"></div>
+      <div style="display: flex; gap: var(--space-md);">
+        <button class="btn btn-primary" onclick="downloadTicketPDF(currentTicketId)" style="flex: 1;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download PDF
+        </button>
+        <button class="btn btn-secondary" onclick="closeQRModal()" style="flex: 1;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let currentFilterTab = 'upcoming';
+    let currentTicketId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      displayUserTickets();
+    });
+
+    function initParticles() {
+      const container = document.getElementById('particles');
+      if (container) {
+        for (let i = 0; i < 50; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.animationDelay = Math.random() * 20 + 's';
+          particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+          container.appendChild(particle);
+        }
+      }
+    }
+
+    function displayUserTickets() {
+      const userTickets = JSON.parse(localStorage.getItem('userTickets')) || [];
+      const allEvents = JSON.parse(localStorage.getItem('allEvents')) || [];
+      const container = document.getElementById('user-tickets-container');
+      
+      if (!container) return;
+      
+      const now = new Date();
+      let filteredTickets = userTickets;
+      
+      if (currentFilterTab === 'upcoming') {
+        filteredTickets = userTickets.filter(ticket => new Date(ticket.eventDate) >= now);
+      } else if (currentFilterTab === 'past') {
+        filteredTickets = userTickets.filter(ticket => new Date(ticket.eventDate) < now);
+      }
+      
+      if (filteredTickets.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: var(--space-3xl); color: var(--text-muted);">
+            <p style="font-size: 1.2rem; margin-bottom: var(--space-lg);">No ${currentFilterTab} tickets found</p>
+            <a href="events.html" class="btn btn-primary">Book Now</a>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-lg);">
+          ${filteredTickets.map(ticket => `
+            <div class="glass-card" style="padding: var(--space-lg); border-radius: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-md);">
+                <div>
+                  <h3 style="margin: 0; font-size: 1.1rem;">${ticket.eventTitle || 'RAAS DANDIYA EVENTS'}</h3>
+                  <p style="color: var(--text-muted); font-size: 0.9rem; margin: 5px 0;">Ticket ID: ${ticket.id.substring(0, 20)}...</p>
+                </div>
+                <span style="background: ${ticket.status === 'active' ? '#10b981' : '#ef4444'}; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">${ticket.status}</span>
+              </div>
+              
+              <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: var(--space-md); margin-bottom: var(--space-md);">
+                <p style="margin: 5px 0;"><strong>Name:</strong> ${ticket.customerName}</p>
+                <p style="margin: 5px 0;"><strong>Type:</strong> ${ticket.ticketType || 'Standard'}</p>
+                <p style="margin: 5px 0;"><strong>Date:</strong> ${new Date(ticket.eventDate).toLocaleDateString()}</p>
+                <p style="margin: 5px 0;"><strong>People:</strong> ${ticket.peoplePermitted || 1}</p>
+                <p style="margin: 5px 0; color: #10b981; font-weight: 600;"><strong>Price:</strong> ₹${ticket.price || 0}</p>
+              </div>
+              
+              <div style="display: flex; gap: var(--space-sm);">
+                <button class="btn btn-primary btn-sm" onclick="showQRCode('${ticket.id}')" style="flex: 1;">View QR Code</button>
+                <button class="btn btn-secondary btn-sm" onclick="downloadTicketPDF('${ticket.id}')" style="flex: 1;">Download</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function filterTickets(tab) {
+      currentFilterTab = tab;
+      
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      
+      displayUserTickets();
+    }
+
+    // Generate unique formatted ticket code
+    function generateTicketCode(ticketId) {
+      const hash = ticketId.replace(/[^0-9]/g, '').slice(-12).padStart(12, '0');
+      const parts = [
+        hash.slice(0, 2).toUpperCase(),
+        hash.slice(2, 5),
+        hash.slice(5, 8),
+        hash.slice(8, 11)
+      ];
+      return parts.join(' ');
+    }
+
+    function showQRCode(ticketId) {
+      currentTicketId = ticketId;
+      const userTickets = JSON.parse(localStorage.getItem('userTickets')) || [];
+      const ticket = userTickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      
+      const ticketCode = generateTicketCode(ticket.id);
+      const formattedINR = (amount) => '₹' + amount.toLocaleString('en-IN');
+      
+      const qrDiv = document.getElementById('qrCode');
+      qrDiv.innerHTML = '';
+      
+      // Create professional QR container with gradient background
+      const qrContainer = document.createElement('div');
+      qrContainer.style.cssText = 'background: linear-gradient(135deg, #f5e6d3 0%, #fef3e8 100%); padding: 2rem; border-radius: 1.5rem; margin-bottom: 1.5rem; text-align: center; border: 2px solid #e8d5c4; box-shadow: 0 8px 24px rgba(0,0,0,0.15);';
+      qrContainer.innerHTML = '<div style="background: white; padding: 1.5rem; border-radius: 1rem; display: inline-block; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" id="qrCodeInner"></div><p style="font-family: \'Courier New\', monospace; font-size: 1.125rem; font-weight: 700; color: #2c2c2c; letter-spacing: 0.15em; margin: 0;">' + ticketCode + '</p><p style="font-size: 0.75rem; color: #666; margin-top: 0.5rem; letter-spacing: 0.05em;">TICKET CODE</p>';
+      qrDiv.appendChild(qrContainer);
+      
+      new QRCode(document.getElementById('qrCodeInner'), {
+        text: ticket.qrData || ticket.id,
+        width: 200,
+        height: 200,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      
+      document.getElementById('ticketDetails').innerHTML = `
+        <div style="background: var(--bg-tertiary); padding: var(--space-lg); border-radius: var(--radius-lg);">
+          <div style="margin-bottom: var(--space-lg);">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--space-sm);">CUSTOMER NAME</p>
+            <p style="font-weight: 600; margin: 0;">${ticket.customerName}</p>
+          </div>
+          <div style="margin-bottom: var(--space-lg);">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--space-sm);">TICKET ID</p>
+            <p style="font-family: monospace; font-weight: 600; margin: 0; font-size: 0.9rem;">${ticket.id}</p>
+          </div>
+          <div style="margin-bottom: var(--space-lg);">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--space-sm);">EVENT</p>
+            <p style="font-weight: 600; margin: 0;">${ticket.eventTitle}</p>
+          </div>
+          <div style="margin-bottom: var(--space-lg);">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--space-sm);">DATE & TIME</p>
+            <p style="font-weight: 600; margin: 0;">${new Date(ticket.eventDate).toLocaleDateString('en-IN')} • ${ticket.eventTime || 'TBD'}</p>
+          </div>
+          <div style="margin-bottom: var(--space-lg);">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--space-sm);">TICKET TYPE</p>
+            <p style="font-weight: 600; margin: 0;">${ticket.ticketType} (${ticket.peoplePermitted || 1} ${ticket.peoplePermitted === 1 ? 'person' : 'people'})</p>
+          </div>
+          <div>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--space-sm);">AMOUNT PAID</p>
+            <p style="font-weight: 600; color: #10b981; margin: 0; font-size: 1.1rem;">${formattedINR(ticket.totalPrice || ticket.price)}</p>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('qrModal').style.display = 'flex';
+    }
+
+    function closeQRModal() {
+      document.getElementById('qrModal').style.display = 'none';
+    }
+
+    function downloadTicketPDF(ticketId) {
+      const userTickets = JSON.parse(localStorage.getItem('userTickets')) || [];
+      const ticket = userTickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      
+      const ticketCode = generateTicketCode(ticket.id);
+      const formattedINR = (amount) => '₹' + amount.toLocaleString('en-IN');
+      
+      // Create PDF content
+      const element = document.createElement('div');
+      element.style.padding = '40px';
+      element.style.backgroundColor = 'white';
+      element.style.fontFamily = 'Arial, sans-serif';
+      element.innerHTML = `
+        <div style="text-align: center; margin-bottom: 30px;">
+          <h1 style="margin: 0; color: #8b5cf6; font-size: 28px;">RAAS DANDIYA EVENT</h1>
+          <p style="margin: 5px 0; color: #666; font-size: 14px;">Premium Event Ticketing</p>
+        </div>
+        
+        <div style="border: 3px solid #8b5cf6; border-radius: 15px; padding: 30px; margin-bottom: 30px;">
+          <h2 style="text-align: center; margin-top: 0; color: #333;">EVENT TICKET</h2>
+          
+          <!-- Professional Styled QR Block -->
+          <div style="background: linear-gradient(135deg, #f5e6d3 0%, #fef3e8 100%); padding: 2rem; border-radius: 1.5rem; margin: 30px 0; text-align: center; border: 2px solid #e8d5c4; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <div style="background: white; padding: 1.5rem; border-radius: 1rem; display: inline-block; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <canvas id="pdfQRCode" width="200" height="200"></canvas>
+            </div>
+            <p style="font-family: 'Courier New', monospace; font-size: 1.125rem; font-weight: 700; color: #2c2c2c; letter-spacing: 0.15em; margin: 0;">${ticketCode}</p>
+            <p style="font-size: 0.75rem; color: #666; margin-top: 0.5rem; letter-spacing: 0.05em;">TICKET CODE</p>
+          </div>
+          
+          <!-- Ticket Details -->
+          <table style="width: 100%; margin-top: 30px; border-collapse: collapse;">
+            <tr style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; color: #666; font-weight: bold;">CUSTOMER</td>
+              <td style="padding: 10px; text-align: right;">${ticket.customerName}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; color: #666; font-weight: bold;">EVENT</td>
+              <td style="padding: 10px; text-align: right;">${ticket.eventTitle}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; color: #666; font-weight: bold;">DATE & TIME</td>
+              <td style="padding: 10px; text-align: right;">${new Date(ticket.eventDate).toLocaleDateString('en-IN')} • ${ticket.eventTime || 'TBD'}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; color: #666; font-weight: bold;">TICKET TYPE</td>
+              <td style="padding: 10px; text-align: right;">${ticket.ticketType}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; color: #666; font-weight: bold;">PEOPLE PERMITTED</td>
+              <td style="padding: 10px; text-align: right;">${ticket.peoplePermitted || 1} ${ticket.peoplePermitted === 1 ? 'person' : 'people'}</td>
+            </tr>
+            <tr style="background-color: #f5f5f5; border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; color: #666; font-weight: bold;">TICKET ID</td>
+              <td style="padding: 10px; text-align: right; font-family: monospace; font-size: 12px;">${ticket.id}</td>
+            </tr>
+            <tr style="background-color: #e8f5e9;">
+              <td style="padding: 15px; color: #666; font-weight: bold;">AMOUNT PAID</td>
+              <td style="padding: 15px; text-align: right; font-size: 18px; font-weight: bold; color: #10b981;">${formattedINR(ticket.totalPrice || ticket.price)}</td>
+            </tr>
+          </table>
+          
+          <div style="background-color: #f0f4ff; padding: 15px; border-radius: 8px; margin-top: 30px; border-left: 4px solid #8b5cf6;">
+            <p style="margin: 0; color: #333; font-size: 13px;"><strong>✓ This is a valid ticket</strong></p>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 12px;">Show this ticket at the venue for entry</p>
+          </div>
+        </div>
+        
+        <div style="text-align: center; color: #999; font-size: 11px; margin-top: 40px;">
+          <p style="margin: 0;">Generated on ${new Date().toLocaleString('en-IN')}</p>
+          <p style="margin: 5px 0 0 0;">© 2024 RAAS DANDIYA EVENT. All rights reserved.</p>
+        </div>
+      `;
+      
+      document.body.appendChild(element);
+      
+      // Generate QR code for PDF
+      setTimeout(() => {
+        const canvas = document.getElementById('pdfQRCode');
+        new QRCode({
+          canvas: canvas,
+          text: ticket.qrData || ticket.id,
+          width: 200,
+          height: 200,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        
+        // Convert to PDF using html2pdf
+        const opt = {
+          margin: 10,
+          filename: \`RAAS-Ticket-\${ticket.id}.pdf\`,
+          image: { type: 'png', quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+        };
+        
+        html2pdf().set(opt).save().then(() => {
+          document.body.removeChild(element);
+        });
+      }, 200);
+    }
+  </script>
+</body>
+</html>
